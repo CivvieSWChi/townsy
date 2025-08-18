@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Townsy — Local Community Hub (Prototype)</title>
+
+  <!-- Theme & PWA hints -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f1230" />
+
+  <!-- Minimal utility CSS (tailwind-like small set) -->
+  <style>
+    /* Brand tokens (derived from your logo) */
+    :root{
+      --brand-peach:#FF9F8F;
+      --brand-teal:#4EDBC2; /* slightly toned */
+      --brand-navy:#0b1026;
+      --brand-coral:#FF6B6B;
+      --bg:#06060b;
+      --muted:#9aa0b4;
+      --card:#0f1222;
+      --glass: rgba(255,255,255,0.04);
+      --radius:18px;
+      --tap:44px;
+      --safe-pad: env(safe-area-inset-bottom);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    /* Page basics */
+    html,body {height:100%;margin:0;font-family:var(--font-sans);background:linear-gradient(180deg,var(--brand-navy),#050515);color:#e6eef8;-webkit-font-smoothing:antialiased;}
+    .app {max-width:420px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;gap:12px;padding:12px 12px calc(72px + var(--safe-pad));box-sizing:border-box;}
+
+    /* Header */
+    header {display:flex;align-items:center;justify-content:space-between;padding:10px;background:linear-gradient(90deg,rgba(255,159,143,0.06),rgba(78,219,194,0.04));border-radius:14px;}
+    .brand {display:flex;gap:10px;align-items:center;}
+    .logo {width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--brand-peach),var(--brand-teal));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(78,219,194,0.06);}
+    .logo img{width:34px;height:34px;object-fit:contain;border-radius:6px}
+    .title {line-height:1;}
+    .title h1{margin:0;font-size:18px;letter-spacing:0.4px;color:#fff}
+    .title p{margin:0;font-size:11px;color:var(--muted)}
+
+    /* Floating sponsor CTA (top) */
+    .sponsor {display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:linear-gradient(90deg,var(--brand-peach),var(--brand-teal));color:#05060b;font-weight:700;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,0.45)}
+    .sponsor small{font-weight:600;font-size:11px;opacity:0.95}
+
+    /* Tabs */
+    .tabs {display:flex;gap:8px;background:rgba(255,255,255,0.03);padding:6px;border-radius:14px;overflow:hidden}
+    .tab {flex:1;text-align:center;padding:10px;border-radius:10px;font-weight:600;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+    .tab.active{background:linear-gradient(90deg,var(--brand-peach),var(--brand-teal));color:#071224; box-shadow:0 8px 24px rgba(0,0,0,0.35);transform:translateY(-2px);}
+
+    /* Feed cards */
+    .feed {display:flex;flex-direction:column;gap:12px;margin-top:6px;}
+    .card {background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(2,6,23,0.55);transition:transform .18s cubic-bezier(.2,.9,.3,1);will-change:transform}
+    .card:active{transform:scale(.997)}
+    .card .meta{display:flex;gap:12px;align-items:center}
+    .avatar {width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--brand-peach),var(--brand-teal));display:flex;align-items:center;justify-content:center;color:var(--brand-navy);font-weight:800}
+    .city-chip {font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,0.02);color:var(--muted)}
+    .post-text{margin:10px 0;color:#dfe8f8;font-size:15px;line-height:1.35}
+    .post-image{width:100%;height:170px;border-radius:12px;object-fit:cover;background:#0b1220}
+
+    /* action row */
+    .actions{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+    .left-actions{display:flex;gap:14px;align-items:center}
+    .button{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:transparent;color:var(--muted);font-weight:700;font-size:13px;min-height:var(--tap);cursor:pointer}
+    .button:active{transform:scale(.985)}
+    .like-btn.liked {color:var(--brand-coral);filter:drop-shadow(0 8px 28px rgba(255,107,107,0.18))}
+    .share-btn{background:linear-gradient(90deg,var(--brand-peach),var(--brand-teal));color:#05101a;padding:8px 12px;border-radius:12px;font-weight:800}
+
+    /* FAB */
+    .fab {position:fixed;right:18px;bottom:86px;width:64px;height:64px;border-radius:999px;background:linear-gradient(135deg,var(--brand-peach),var(--brand-teal));display:flex;align-items:center;justify-content:center;font-size:30px;color:#05101a;box-shadow:0 18px 40px rgba(0,0,0,0.5);z-index:40}
+    .fab:active{transform:scale(.98)}
+
+    /* Bottom nav */
+    nav.bottom {position:fixed;left:0;right:0;bottom:0;padding:8px 12px;background:rgba(2,6,23,0.6);backdrop-filter:blur(8px);display:flex;justify-content:center;z-index:50}
+    .nav-inner{max-width:420px;width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:18px;display:flex;gap:4px;padding:6px}
+    .nav-btn{flex:1;padding:8px;border-radius:12px;text-align:center;color:var(--muted);font-weight:700;cursor:pointer;min-height:var(--tap)}
+    .nav-btn.active{background:rgba(255,255,255,0.02);color:#fff;box-shadow:inset 0 -2px 12px rgba(0,0,0,0.35)}
+
+    /* small helpers */
+    .muted{color:var(--muted);font-size:13px}
+    .badge-pill{padding:4px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-weight:700;font-size:12px;color:#fff}
+
+    /* animations: subtle particles for like */
+    .particle {position:absolute;pointer-events:none;mix-blend-mode:screen;will-change:transform,opacity}
+
+    /* Share card canvas (hidden) */
+    #shareCanvas{display:none}
+
+    /* accessible focus */
+    .button:focus,.nav-btn:focus,.tab:focus{outline:3px solid rgba(78,219,194,0.12);outline-offset:3px;border-radius:10px}
+
+    /* responsive */
+    @media(min-width:720px){body{background:#071226}.app{margin-top:20px;padding:20px}}
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Townsy local community app demo">
+
+    <!-- Header -->
+    <header aria-hidden="false">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <!-- Replace src with /public/logo/logo.png in production -->
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect rx='8' ry='8' width='64' height='64' fill='%23ffffff' opacity='0.03'/></svg>" alt="Townsy logo"/>
+          </div>
+          <div class="title">
+            <h1>Townsy</h1>
+            <p id="currentTownLabel" class="muted">Orland Park, IL</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sponsor CTA (click to buy slot) -->
+      <div style="margin-left:auto">
+        <button class="sponsor" id="sponsorCTA" aria-label="Sponsor Townsy today">
+          <small>Featured by</small>&nbsp;<span style="margin-left:6px">Local Coffee ☕</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs" role="tablist" aria-label="Feed tabs">
+      <div class="tab active" data-tab="hot" role="tab" tabindex="0">🔥 Hot</div>
+      <div class="tab" data-tab="new" role="tab" tabindex="0">⚡ New</div>
+      <div class="tab" data-tab="today" role="tab" tabindex="0">🏆 Top Today</div>
+    </div>
+
+    <!-- Feed -->
+    <section class="feed" id="feed" aria-live="polite"></section>
+
+    <!-- Floating FAB -->
+    <button class="fab" id="fab" aria-label="Create new post">+</button>
+
+    <!-- Bottom nav -->
+    <nav class="bottom" aria-hidden="false">
+      <div class="nav-inner" role="navigation">
+        <div class="nav-btn active" data-section="feed" role="button" tabindex="0">Feed</div>
+        <div class="nav-btn" data-section="leaderboard" role="button" tabindex="0">Leaderboard</div>
+        <div class="nav-btn" data-section="profile" role="button" tabindex="0">You</div>
+      </div>
+    </nav>
+
+    <!-- Hidden share canvas used to programmatically create OG card -->
+    <canvas id="shareCanvas" width="1200" height="630" aria-hidden="true"></canvas>
+  </div>
+
+  <!-- Create Post Modal (lightweight, accessible) -->
+  <div id="modal" role="dialog" aria-modal="true" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:60;align-items:flex-end;justify-content:center;">
+    <div style="width:100%;max-width:420px;background:linear-gradient(180deg,#051426, #07102a);border-radius:18px;padding:16px;margin:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong style="font-size:16px">Create Post</strong>
+        <button id="closeModal" aria-label="Close" style="background:transparent;border:0;color:var(--muted);font-weight:700">Close</button>
+      </div>
+
+      <label style="display:block;margin-bottom:8px;color:var(--muted);font-size:13px">
+        Type
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="post-type" data-type="text" aria-pressed="true">💬 Text</button>
+          <button class="post-type" data-type="poll" aria-pressed="false">📊 Poll</button>
+          <button class="post-type" data-type="image" aria-pressed="false">📷 Image</button>
+        </div>
+      </label>
+
+      <textarea id="postInput" rows="4" placeholder="What's happening in your town?" style="width:100%;border-radius:12px;padding:12px;border:0;background:rgba(255,255,255,0.02);color:#dfe8f8;"></textarea>
+
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="postBtn" style="flex:1;background:linear-gradient(90deg,var(--brand-peach),var(--brand-teal));border-radius:12px;padding:12px;border:0;color:#05101a;font-weight:900">Post</button>
+        <button id="previewShare" title="Create share card" style="padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted)">Share</button>
+      </div>
+
+      <p style="font-size:12px;color:var(--muted);margin-top:8px">By posting you confirm this is public domain or content you own.</p>
+    </div>
+  </div>
+
+  <!-- Minimal JS: interactions, double-tap like, share image generator, points, badges -->
+  <script>
+    /***************************************************************
+     * NOTE:
+     * - This is a frontend prototype. Replace mock functions with
+     *   real backend endpoints (Supabase / Postgres + Auth) and
+     *   AI moderation/summarization endpoints.
+     * - TODOs are annotated below where server calls belong.
+     ***************************************************************/
+
+    // Sample seed posts (local seed: Orland Park / Tinley Park)
+    const seedPosts = [
+      {id:1, type:'text', content:"Community garage sale this Saturday at Maple Ave. Score a vintage find!", votes:34, comments:9, time:'2h ago', city:'Orland Park', top:false, hot:true, image:null},
+      {id:2, type:'poll', content:"Which coffee place has the best espresso?", votes:22, comments:7, time:'5h ago', city:'Tinley Park', top:false, hot:true, pollOptions:['Corner Brew','Main Street Roasters','Civic Coffee'], pollVotes:[42,31,27]},
+      {id:3, type:'text', content:"Found: small grey tabby near Elm school. Call to claim!", votes:108, comments:19, time:'7h ago', city:'Orland Park', top:true, hot:true, image:null},
+      {id:4, type:'text', content:"Sunset at the lake tonight was unreal 🌅", votes:51, comments:11, time:'1d ago', city:'Tinley Park', top:true, hot:false, image:null}
+    ];
+
+    /* --------- App State --------- */
+    let appState = {
+      town: 'Orland Park',
+      feedTab: 'hot',
+      posts: [...seedPosts],
+      user: {points: 1247, badges: ['First Post','Community Helper'], streak:7},
+      lastTap: 0,
+    };
+
+    /* Utility helpers */
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFeed();
+      setupUI();
+    });
+
+    /* --------- Render feed (cards) --------- */
+    function renderFeed(){
+      const feedEl = $('#feed');
+      const filtered = appState.feedTab === 'hot' ? appState.posts.filter(p=>p.hot) :
+                       appState.feedTab === 'today' ? appState.posts.filter(p=>p.top) :
+                       [...appState.posts].sort((a,b)=>b.id-a.id);
+      feedEl.innerHTML = '';
+      filtered.forEach(post => feedEl.appendChild(makeCard(post)));
+    }
+
+    function makeCard(post){
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.setAttribute('role','article');
+      el.setAttribute('aria-label', post.type+' post');
+
+      // meta row
+      const meta = document.createElement('div'); meta.className='meta';
+      const avatar = document.createElement('div'); avatar.className='avatar'; avatar.innerText='A';
+      const info = document.createElement('div'); info.style.flex='1';
+      info.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><strong style="font-size:13px">Anonymous</strong><span class="city-chip">${post.city}</span></div><div class="muted" style="font-size:12px;margin-top:6px">${post.time}</div>`;
+      meta.appendChild(avatar); meta.appendChild(info);
+
+      // content
+      const content = document.createElement('div');
+      content.className='post-text';
+      content.innerText = post.content;
+
+      // image (if any)
+      let img = null;
+      if(post.image){
+        img = document.createElement('img');
+        img.className='post-image';
+        img.src = post.image;
+        img.alt = 'Post image';
+      }
+
+      // actions
+      const actions = document.createElement('div'); actions.className='actions';
+      const left = document.createElement('div'); left.className='left-actions';
+      const likeBtn = document.createElement('button'); likeBtn.className='button like-btn'; likeBtn.setAttribute('aria-label','Like post'); likeBtn.innerHTML = `❤️ <span class="muted" style="margin-left:6px">${post.votes}</span>`;
+      const commentBtn = document.createElement('button'); commentBtn.className='button'; commentBtn.setAttribute('aria-label','Comment'); commentBtn.innerHTML = `💬 <span class="muted">${post.comments}</span>`;
+      const reportBtn = document.createElement('button'); reportBtn.className='button'; reportBtn.setAttribute('aria-label','Report'); reportBtn.innerHTML = `⚠️`;
+      left.appendChild(likeBtn); left.appendChild(commentBtn); left.appendChild(reportBtn);
+
+      const shareBtn = document.createElement('button'); shareBtn.className='share-btn'; shareBtn.innerText='Share';
+      actions.appendChild(left); actions.appendChild(shareBtn);
+
+      // assemble
+      el.appendChild(meta);
+      el.appendChild(content);
+      if(img) el.appendChild(img);
+      el.appendChild(actions);
+
+      // interactions
+      // double-tap to like (mobile friendly)
+      let lastTapTime = 0;
+      el.addEventListener('touchend', (ev) => {
+        const now = Date.now();
+        if (now - lastTapTime < 350) {
+          handleLike(post, likeBtn, el);
+        }
+        lastTapTime = now;
+      });
+
+      // desktop double-click
+      el.addEventListener('dblclick', () => handleLike(post, likeBtn, el));
+      likeBtn.addEventListener('click', () => handleLike(post, likeBtn, el));
+      commentBtn.addEventListener('click', ()=> openComments(post));
+      reportBtn.addEventListener('click', ()=> reportPost(post));
+      shareBtn.addEventListener('click', ()=> sharePost(post));
+
+      return el;
+    }
+
+    function isProfileVisible(){
+      const active = document.querySelector('.nav-btn.active');
+      return active && active.dataset.section === 'profile';
+    }
+
+    /* --------- interactions --------- */
+    function handleLike(post, btnEl, cardEl){
+      // optimistic UI
+      post.votes = (post.votes||0) + 1;
+      appState.user.points += 1; // +1 point for engagement
+      btnEl.classList.add('liked');
+      btnEl.querySelector('.muted').innerText = post.votes;
+      // haptic
+      if(navigator.vibrate) navigator.vibrate(20);
+      // particle burst (subtle)
+      particleBurst(cardEl, 8);
+      if (isProfileVisible()) renderProfile(); // update points display only if profile is active
+      // TODO: send like to server endpoint /api/post/like
+    }
+
+    function particleBurst(container, count=6){
+      for(let i=0;i<count;i++){
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random()*80 + '%';
+        p.style.top = Math.random()*60 + '%';
+        p.style.width = p.style.height = Math.random()*8+6+'px';
+        p.style.borderRadius = '50%';
+        p.style.background = i%2? 'rgba(255,107,107,0.9)':'rgba(78,219,194,0.9)';
+        p.style.transform = 'translateY(0) scale(0.6)';
+        p.style.opacity = '1';
+        container.appendChild(p);
+        // animate
+        requestAnimationFrame(()=> {
+          p.style.transition = 'transform 600ms cubic-bezier(.2,.9,.3,1), opacity 600ms';
+          p.style.transform = `translateY(-${Math.random()*80+40}px) translateX(${(Math.random()-0.5)*120}px) scale(.2)`;
+          p.style.opacity = '0';
+        });
+        setTimeout(()=> p.remove(),700);
+      }
+    }
+
+    /* Comments, report, share stub */
+    function openComments(post){
+      alert('Comments UI — replace with in-app modal. (TODO: comments endpoint)');
+    }
+
+    function reportPost(post){
+      // Show confirmation & TODO send to /api/report
+      if(confirm('Report this post for inappropriate content?')) {
+        // TODO: call /api/report with post details
+        alert('Thanks — the moderation team will review this.');
+      }
+    }
+
+    /* --------- Share: Web Share API + Canvas OG card --------- */
+    async function sharePost(post){
+      try {
+        // create share image canvas and export blob
+        const blob = createShareImage(post);
+        const filesArray = [new File([blob], 'townsy-share.png', { type: 'image/png' })];
+
+        if(navigator.canShare && navigator.canShare({ files: filesArray })) {
+          await navigator.share({ files: filesArray, title: 'Townsy — Local', text: post.content});
+        } else {
+          // fallback: open image in new tab for manual share / screenshot
+          const url = URL.createObjectURL(blob);
+          window.open(url, '_blank');
+        }
+      } catch(err){
+        console.error(err);
+        alert('Sharing is not supported on this device. Try taking a screenshot.');
+      }
+    }
+
+    function createShareImage(post){
+      // draw an OG-style card on hidden canvas and return blob synchronously
+      const canvas = $('#shareCanvas');
+      const ctx = canvas.getContext('2d');
+      // background
+      ctx.fillStyle = '#07102a';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // left accent
+      ctx.fillStyle = 'rgba(255,159,143,0.96)';
+      ctx.fillRect(60,80,110,110);
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText('Townsy',200,140);
+
+      // headline
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.font = '700 42px sans-serif';
+      let text = post.content.length>120 ? post.content.substring(0,116)+'…' : post.content;
+      wrapText(ctx, text, 200, 200, 880, 48);
+
+      // small footer
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.font = '400 24px sans-serif';
+      ctx.fillText(`${post.city} • ${post.time}`,200,560);
+
+      // return blob
+      // convertCanvasToBlob using toDataURL trick
+      const dataURL = canvas.toDataURL('image/png');
+      const byteString = atob(dataURL.split(',')[1]);
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+      return new Blob([ab], { type: 'image/png' });
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+      const words = text.split(' ');
+      let line = '';
+      for(let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    /* --------- Create post modal handling (FAB) --------- */
+    $('#fab').addEventListener('click', () => {
+      openModal();
+    });
+
+    function openModal(){
+      const modal = $('#modal');
+      modal.style.display = 'flex';
+      modal.setAttribute('aria-hidden','false');
+      $('#postInput').value = '';
+      // trap focus (simple)
+      setTimeout(()=> $('#postInput').focus(),80);
+    }
+    $('#closeModal').addEventListener('click', () => {
+      closeModal();
+    });
+
+    $('#postBtn').addEventListener('click', () => {
+      const text = $('#postInput').value.trim();
+      if(!text){ alert('Please enter something'); return; }
+      const newPost = { id: appState.posts.length+1, type:'text', content:text, votes:0, comments:0, time:'now', city:appState.town, hot:false };
+      appState.posts.unshift(newPost);
+      appState.user.points += 10; // posting reward
+      // TODO: POST to /api/posts
+      renderFeed();
+      closeModal();
+      showToast('Posted! +10 points');
+    });
+
+    $('#previewShare').addEventListener('click', () => {
+      const text = $('#postInput').value.trim() || 'Townsy';
+      const previewPost = {content:text, city:appState.town, time:'now'};
+      const blob = createShareImage(previewPost);
+      const url = URL.createObjectURL(blob);
+      window.open(url,'_blank');
+    });
+
+    function closeModal(){
+      const modal = $('#modal');
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden','true');
+    }
+
+    /* --------- Tabs & nav --------- */
+    $$('.tab').forEach(t => t.addEventListener('click', (e)=> {
+      $$('.tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      appState.feedTab = t.dataset.tab;
+      renderFeed();
+    }));
+
+    $$('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      $$('.nav-btn').forEach(x=>x.classList.remove('active'));
+      btn.classList.add('active');
+      // minimal section routing: feed | leaderboard | profile
+      if(btn.dataset.section === 'feed'){ renderFeed(); }
+      else if(btn.dataset.section === 'leaderboard'){ renderLeaderboard(); }
+      else if(btn.dataset.section === 'profile'){ renderProfile(); }
+    }));
+
+    /* --------- Leaderboard & profile rendering --------- */
+    function renderLeaderboard(){
+      const feed = $('#feed');
+      feed.innerHTML = '';
+      const sorted = [...appState.posts].sort((a,b)=> (b.votes||0)-(a.votes||0)).slice(0,8);
+      sorted.forEach((p,i) => {
+        const card = document.createElement('div');
+        card.className='card';
+        card.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between"><strong>#${i+1}</strong><span class="muted">${p.votes} pts</span></div><div style="margin-top:8px;color:#dfe8f8">${p.content}</div>`;
+        feed.appendChild(card);
+      });
+    }
+
+    function renderProfile(){
+      const feed = $('#feed'); feed.innerHTML='';
+      const p = document.createElement('div'); p.className='card';
+      p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><h3 style="margin:0">You</h3><div class="muted">Points</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:800">${appState.user.points}</div><div class="muted">${appState.user.streak}-day streak</div></div></div><div style="margin-top:12px"><strong>Badges</strong><div style="display:flex;gap:8px;margin-top:8px">${appState.user.badges.map(b=>`<div class="badge-pill">${b}</div>`).join('')}</div></div>`;
+      feed.appendChild(p);
+    }
+
+    /* --------- small UX helpers --------- */
+    function showToast(msg){
+      const t = document.createElement('div');
+      t.textContent=msg;
+      t.style.position='fixed';
+      t.style.left='12px';
+      t.style.right='12px';
+      t.style.bottom='120px';
+      t.style.padding='12px';
+      t.style.background='linear-gradient(90deg,var(--brand-peach),var(--brand-teal))';
+      t.style.color='#05101a';
+      t.style.borderRadius='12px';
+      t.style.zIndex='120';
+      document.body.appendChild(t);
+      setTimeout(()=> t.remove(),2000);
+    }
+
+    /* --------- sponsor CTA (simulated) --------- */
+    $('#sponsorCTA').addEventListener('click', ()=>{
+      // TODO: connect to Stripe self-serve portal /api/sponsor
+      alert('Sponsor portal coming soon. Want to promote your local business? Email sponsor@townsy.example');
+    });
+
+    /* --------- profile rendering for initial load --------- */
+    function setupUI(){
+      renderFeed();
+      document.getElementById('currentTownLabel').innerText = appState.town;
+    }
+
+    /* --------- Accessibility: keyboard nav hints --------- */
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'n'){ openModal(); } // quick test shortcut
+      if(e.key === 'Escape'){
+        const modal = document.getElementById('modal');
+        if(modal && modal.getAttribute('aria-hidden') === 'false') closeModal();
+      }
+    });
+
+    /* --------- Server integration TODOs (important) ---------
+       1) Replace create/post/like/report stubs with real endpoints:
+          POST /api/posts  (body: {content, city, type})
+          POST /api/posts/:id/like
+          POST /api/report (body: {postId, reason})
+       2) Add /api/moderate that calls an AI moderation endpoint and sets post visibility.
+       3) If using AI summarization: POST /api/ai/summarize to produce headlines for briefs.
+       4) Sponsor integration: connect /api/sponsor to Stripe test key and programmatic featured insertion.
+       5) Persist data to Supabase or Postgres and add authentication (optional for anonymous posting).
+    -------------------------------------------------------------- */
+
+  </script>
+</body>
+</html>
+
